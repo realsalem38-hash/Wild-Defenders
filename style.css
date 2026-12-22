@@ -15,23 +15,25 @@ html, body {
 }
 
 #game {
+    position: relative;
     width: 100%;
     height: 100%;
-    position: relative;
     overflow: hidden;
 }
 
 #gameCanvas {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
     touch-action: none;
 }
 
 .hud {
     position: absolute;
-    z-index: 2;
-    top: 12px;
+    z-index: 5;
+    top: 10px;
     left: 10px;
     right: 10px;
     display: flex;
@@ -43,25 +45,25 @@ html, body {
     display: flex;
     align-items: center;
     gap: 7px;
-    background: rgba(24, 61, 34, 0.95);
+    background: #244b30;
     color: white;
-    padding: 10px 15px;
+    padding: 9px 13px;
     border: 2px solid #8acb69;
-    border-radius: 14px;
-    font-size: 17px;
+    border-radius: 13px;
+    font-size: 16px;
     box-shadow: 0 3px 0 #193c25;
 }
 
 .tower-panel {
     position: absolute;
-    z-index: 3;
+    z-index: 10;
     bottom: 0;
     left: 0;
     width: 100%;
     background: #244b30;
     border-top: 3px solid #82c95d;
-    padding: 9px 8px calc(10px + env(safe-area-inset-bottom));
-    box-shadow: 0 -5px 15px rgba(0,0,0,0.25);
+    padding: 10px 7px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
 }
 
 .panel-title {
@@ -71,21 +73,22 @@ html, body {
     color: white;
     font-size: 12px;
     font-weight: bold;
-    margin: 0 4px 9px;
-    gap: 8px;
+    margin: 0 4px 10px;
+    gap: 5px;
 }
 
 #selectedName {
-    color: #a9ed85;
+    color: #b8f28e;
     text-align: right;
 }
 
 .tower-list {
     display: flex;
     gap: 7px;
+    width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 3px;
+    padding: 3px 2px 5px;
 }
 
 .tower-list::-webkit-scrollbar {
@@ -93,9 +96,9 @@ html, body {
 }
 
 .tower-button {
-    flex: 1 0 78px;
-    min-width: 78px;
-    min-height: 91px;
+    flex: 1 0 65px;
+    min-width: 65px;
+    min-height: 90px;
     border: 2px solid #527d47;
     border-radius: 12px;
     background: #38663c;
@@ -104,29 +107,25 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     cursor: pointer;
-    transition: 0.15s;
-}
-
-.tower-button:active {
-    transform: scale(0.95);
+    font-family: Arial, sans-serif;
 }
 
 .tower-button.selected {
     background: #679c42;
     border: 3px solid #e6f77c;
-    box-shadow: 0 0 10px rgba(223,255,126,0.5);
+    box-shadow: 0 0 10px rgba(223,255,126,0.6);
     transform: translateY(-3px);
 }
 
 .tower-icon {
     font-size: 27px;
-    line-height: 31px;
+    line-height: 30px;
 }
 
 .tower-name {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
 }
 
@@ -136,14 +135,13 @@ html, body {
     white-space: nowrap;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 360px) {
     .tower-button {
-        flex-basis: 72px;
-        min-width: 72px;
+        flex-basis: 60px;
+        min-width: 60px;
     }
 
-    .stat {
-        padding: 8px 11px;
-        font-size: 15px;
+    .tower-name {
+        font-size: 10px;
     }
 }
