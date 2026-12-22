@@ -19,11 +19,13 @@
 
     <canvas id="gameCanvas"></canvas>
 
+    <div id="message">Selecione uma torre para construir!</div>
+
     <div class="tower-panel">
 
         <div class="panel-title">
             <span>🌳 CONSTRUIR TORRES</span>
-            <span id="selectedName">Selecione uma torre</span>
+            <span id="selectedName">Nenhuma selecionada</span>
         </div>
 
         <div class="tower-list">
@@ -31,31 +33,31 @@
             <button class="tower-button" data-tower="normal">
                 <span class="tower-icon">🌱</span>
                 <span class="tower-name">Normal</span>
-                <span class="tower-info">Equilibrada</span>
+                <span class="tower-info">🪙 50</span>
             </button>
 
             <button class="tower-button" data-tower="strong">
                 <span class="tower-icon">💥</span>
                 <span class="tower-name">Forte</span>
-                <span class="tower-info">Muito dano</span>
+                <span class="tower-info">🪙 90</span>
             </button>
 
             <button class="tower-button" data-tower="fast">
                 <span class="tower-icon">⚡</span>
                 <span class="tower-name">Rápida</span>
-                <span class="tower-info">Ataque veloz</span>
+                <span class="tower-info">🪙 65</span>
             </button>
 
             <button class="tower-button" data-tower="sniper">
                 <span class="tower-icon">🎯</span>
                 <span class="tower-name">Sniper</span>
-                <span class="tower-info">Longo alcance</span>
+                <span class="tower-info">🪙 100</span>
             </button>
 
             <button class="tower-button" data-tower="ice">
                 <span class="tower-icon">❄️</span>
                 <span class="tower-name">Gelo</span>
-                <span class="tower-info">Congelamento</span>
+                <span class="tower-info">🪙 80</span>
             </button>
 
         </div>
