@@ -9,34 +9,71 @@
 </head>
 <body>
 
-    <div id="game">
+<div id="game">
 
-        <header class="hud">
-            <div class="stat">
-                <span>❤️</span>
-                <strong id="lives">20</strong>
-            </div>
-
-            <div class="stat">
-                <span>🪙</span>
-                <strong id="coins">150</strong>
-            </div>
-
-            <div class="stat">
-                <span>🌊</span>
-                <strong id="wave">0</strong>
-            </div>
-        </header>
-
-        <canvas id="gameCanvas"></canvas>
-
-        <div class="bottom-info">
-            <div>🌳 WILD DEFENDERS</div>
-            <div>Prepare sua defesa!</div>
+    <header class="hud">
+        <div class="stat">
+            <span>❤️</span>
+            <strong id="lives">20</strong>
         </div>
 
+        <div class="stat">
+            <span>🪙</span>
+            <strong id="coins">150</strong>
+        </div>
+
+        <div class="stat">
+            <span>🌊</span>
+            <strong id="wave">0</strong>
+        </div>
+    </header>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="tower-panel">
+
+        <div class="panel-title">
+            <span>🌳 CONSTRUIR TORRES</span>
+            <span id="selectedName">Selecione uma torre</span>
+        </div>
+
+        <div class="tower-list">
+
+            <button class="tower-button" data-tower="normal">
+                <span class="tower-icon">🌱</span>
+                <span class="tower-name">Normal</span>
+                <span class="tower-info">Equilibrada</span>
+            </button>
+
+            <button class="tower-button" data-tower="strong">
+                <span class="tower-icon">💥</span>
+                <span class="tower-name">Forte</span>
+                <span class="tower-info">Muito dano</span>
+            </button>
+
+            <button class="tower-button" data-tower="fast">
+                <span class="tower-icon">⚡</span>
+                <span class="tower-name">Rápida</span>
+                <span class="tower-info">Ataque veloz</span>
+            </button>
+
+            <button class="tower-button" data-tower="sniper">
+                <span class="tower-icon">🎯</span>
+                <span class="tower-name">Sniper</span>
+                <span class="tower-info">Longo alcance</span>
+            </button>
+
+            <button class="tower-button" data-tower="ice">
+                <span class="tower-icon">❄️</span>
+                <span class="tower-name">Gelo</span>
+                <span class="tower-info">Congelamento</span>
+            </button>
+
+        </div>
     </div>
 
-    <script src="game.js"></script>
+</div>
+
+<script src="game.js"></script>
 </body>
 </html>
