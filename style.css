@@ -54,6 +54,24 @@ html, body {
     box-shadow: 0 3px 0 #193c25;
 }
 
+#message {
+    position: absolute;
+    z-index: 4;
+    bottom: 132px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(28, 66, 37, 0.94);
+    color: white;
+    padding: 9px 15px;
+    border: 2px solid #8acb69;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    pointer-events: none;
+    max-width: 95%;
+}
+
 .tower-panel {
     position: absolute;
     z-index: 10;
@@ -119,6 +137,10 @@ html, body {
     transform: translateY(-3px);
 }
 
+.tower-button:active {
+    transform: scale(0.96);
+}
+
 .tower-icon {
     font-size: 27px;
     line-height: 30px;
@@ -130,7 +152,7 @@ html, body {
 }
 
 .tower-info {
-    font-size: 9px;
+    font-size: 10px;
     color: #d5edca;
     white-space: nowrap;
 }
