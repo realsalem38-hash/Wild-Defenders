@@ -2,83 +2,61 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 // ==========================================
-// WILD DEFENDERS - VERSÃO 3D OTIMIZADA
+// WILD DEFENDERS - MAPA FIXO
 // ==========================================
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const canvasContainer = $("game-canvas");
 const loading = $("loading");
 const message = $("message");
 
 if (!canvasContainer) {
-    throw new Error("Elemento #game-canvas não encontrado.");
+    throw new Error("Elemento game-canvas não encontrado.");
 }
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87c9e8);
 scene.fog = new THREE.Fog(0x87c9e8, 35, 75);
 
-const camera = new THREE.PerspectiveCamera(
-    42,
-    1,
-    0.1,
-    100
-);
-
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
 camera.position.set(17, 22, 24);
 camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({
     antialias: false,
-    powerPreference: "high-performance",
-    alpha: false
+    powerPreference: "high-performance"
 });
 
-renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio || 1, 1)
-);
-
-renderer.shadowMap.enabled = false;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
 canvasContainer.appendChild(renderer.domElement);
 
 // ==========================================
-// LUZES
+// ILUMINAÇÃO
 // ==========================================
 
-scene.add(new THREE.HemisphereLight(
-    0xffffff,
-    0x668044,
-    2
-));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x668044, 2));
 
-const sunlight = new THREE.DirectionalLight(
-    0xffffff,
-    2
-);
-
+const sunlight = new THREE.DirectionalLight(0xffffff, 2);
 sunlight.position.set(10, 20, 10);
 scene.add(sunlight);
 
 // ==========================================
-// MATERIAIS COMPARTILHADOS
+// MATERIAIS
 // ==========================================
 
 const materials = {
     grass: new THREE.MeshStandardMaterial({ color: 0x63b947 }),
-    grassDark: new THREE.MeshStandardMaterial({ color: 0x429536 }),
     road: new THREE.MeshStandardMaterial({ color: 0xc49a65 }),
-    roadEdge: new THREE.MeshStandardMaterial({ color: 0x8e6947 }),
     trunk: new THREE.MeshStandardMaterial({ color: 0x80502c }),
     leaves1: new THREE.MeshStandardMaterial({ color: 0x258b42 }),
     leaves2: new THREE.MeshStandardMaterial({ color: 0x42ad4c }),
-    leaves3: new THREE.MeshStandardMaterial({ color: 0x73c94c }),
     rock: new THREE.MeshStandardMaterial({ color: 0x858d8b }),
-    white: new THREE.MeshStandardMaterial({ color: 0xffffff }),
     wood: new THREE.MeshStandardMaterial({ color: 0x9a6234 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x586c7b }),
     gold: new THREE.MeshStandardMaterial({ color: 0xffc83d })
@@ -98,7 +76,7 @@ ground.position.y = -0.08;
 scene.add(ground);
 
 // ==========================================
-// ESTRADA
+// CAMINHO FIXO DO MAPA
 // ==========================================
 
 const pathPoints = [
@@ -116,6 +94,30 @@ const pathPoints = [
 const pathCurve = new THREE.CatmullRomCurve3(pathPoints);
 const PATH_WIDTH = 2.8;
 
+const pathSamples = [];
+
+for (let i = 0; i <= 100; i++) {
+    pathSamples.push(pathCurve.getPointAt(i / 100));
+}
+
+function distanceToPath(x, z) {
+    let minimum = Infinity;
+
+    for (const point of pathSamples) {
+        const dx = x - point.x;
+        const dz = z - point.z;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        if (distance < minimum) minimum = distance;
+    }
+
+    return minimum;
+}
+
+function isNearPath(x, z, extra = 0) {
+    return distanceToPath(x, z) < PATH_WIDTH / 2 + extra;
+}
+
 function createRoad() {
     const segments = 120;
     const vertices = [];
@@ -127,20 +129,11 @@ function createRoad() {
         const tangent = pathCurve.getTangentAt(t);
 
         const side = new THREE.Vector3(
-            -tangent.z,
-            0,
-            tangent.x
+            -tangent.z, 0, tangent.x
         ).normalize();
 
-        const left = point.clone().addScaledVector(
-            side,
-            PATH_WIDTH / 2
-        );
-
-        const right = point.clone().addScaledVector(
-            side,
-            -PATH_WIDTH / 2
-        );
+        const left = point.clone().addScaledVector(side, PATH_WIDTH / 2);
+        const right = point.clone().addScaledVector(side, -PATH_WIDTH / 2);
 
         vertices.push(
             left.x, 0.015, left.z,
@@ -149,11 +142,7 @@ function createRoad() {
 
         if (i < segments) {
             const a = i * 2;
-            const b = a + 1;
-            const c = a + 2;
-            const d = a + 3;
-
-            indices.push(a, b, c, b, d, c);
+            indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
         }
     }
 
@@ -167,219 +156,129 @@ function createRoad() {
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
 
-    const road = new THREE.Mesh(
-        geometry,
-        materials.road
-    );
-
-    scene.add(road);
+    scene.add(new THREE.Mesh(geometry, materials.road));
 }
 
 createRoad();
 
 // ==========================================
-// FLORESTA OTIMIZADA
-// Poucos objetos usando InstancedMesh
+// FLORESTA FIXA
 // ==========================================
 
 function createForest() {
-    const count = 32;
+    const positions = [
+        [-21, -20], [-16, -20], [-11, -19],
+        [-5, -20], [1, -20], [8, -20],
+        [15, -20], [21, -18],
+        [-21, -14], [-16, -14], [-4, -14],
+        [11, -14], [19, -13],
+        [-21, -5], [-16, -4], [-7, -4],
+        [12, -5], [20, -5],
+        [-21, 5], [-16, 6], [-8, 6],
+        [13, 5], [20, 5],
+        [-21, 13], [-15, 15], [-8, 18],
+        [0, 18], [8, 17], [16, 16], [21, 13],
+        [-20, 21], [-12, 21]
+    ];
 
-    const trunkGeometry = new THREE.CylinderGeometry(
-        0.16,
-        0.23,
-        1.4,
-        5
-    );
+    const count = positions.length;
 
-    const leafGeometry = new THREE.ConeGeometry(
-        1,
-        2,
-        6
-    );
+    const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.23, 1.4, 5);
+    const leafGeometry = new THREE.ConeGeometry(1, 2, 6);
 
     const trunks = new THREE.InstancedMesh(
-        trunkGeometry,
-        materials.trunk,
-        count
+        trunkGeometry, materials.trunk, count
     );
 
     const leaves = new THREE.InstancedMesh(
-        leafGeometry,
-        materials.leaves1,
-        count
+        leafGeometry, materials.leaves1, count
     );
 
     const leavesTop = new THREE.InstancedMesh(
-        leafGeometry,
-        materials.leaves2,
-        count
+        leafGeometry, materials.leaves2, count
     );
 
     const dummy = new THREE.Object3D();
 
-    let placed = 0;
-    let attempts = 0;
-
-    while (placed < count && attempts < 500) {
-        attempts++;
-
-        const x = Math.random() * 43 - 21.5;
-        const z = Math.random() * 43 - 21.5;
-
-        if (isNearPath(x, z, 2.8)) continue;
-
-        if (Math.abs(x) < 3 && Math.abs(z) < 3) continue;
-
-        const scale = 0.7 + Math.random() * 0.5;
+    positions.forEach((pos, i) => {
+        const [x, z] = pos;
+        const scale = 0.8 + (i % 4) * 0.12;
 
         dummy.position.set(x, 0.7 * scale, z);
-        dummy.scale.set(scale, scale, scale);
-        dummy.rotation.y = Math.random() * Math.PI;
-
+        dummy.scale.setScalar(scale);
+        dummy.rotation.y = (i % 5) * 0.5;
         dummy.updateMatrix();
-        trunks.setMatrixAt(placed, dummy.matrix);
+        trunks.setMatrixAt(i, dummy.matrix);
 
-        dummy.position.set(x, 2.0 * scale, z);
-        dummy.scale.set(scale, scale, scale);
+        dummy.position.set(x, 2 * scale, z);
         dummy.updateMatrix();
-        leaves.setMatrixAt(placed, dummy.matrix);
+        leaves.setMatrixAt(i, dummy.matrix);
 
         dummy.position.set(x, 2.8 * scale, z);
-        dummy.scale.set(
-            scale * 0.65,
-            scale * 0.65,
-            scale * 0.65
-        );
+        dummy.scale.setScalar(scale * 0.65);
         dummy.updateMatrix();
-        leavesTop.setMatrixAt(placed, dummy.matrix);
-
-        placed++;
-    }
-
-    trunks.count = placed;
-    leaves.count = placed;
-    leavesTop.count = placed;
+        leavesTop.setMatrixAt(i, dummy.matrix);
+    });
 
     scene.add(trunks, leaves, leavesTop);
 }
 
 function createRocks() {
-    const count = 12;
+    const positions = [
+        [-19, -11], [-14, -17], [-6, -17],
+        [3, -17], [18, -10], [-19, 2],
+        [-13, 11], [-6, 15], [10, 14],
+        [19, 19], [2, 21], [-20, 19]
+    ];
 
     const geometry = new THREE.DodecahedronGeometry(0.45, 0);
 
     const rocks = new THREE.InstancedMesh(
         geometry,
         materials.rock,
-        count
+        positions.length
     );
 
     const dummy = new THREE.Object3D();
 
-    let placed = 0;
-    let attempts = 0;
-
-    while (placed < count && attempts < 200) {
-        attempts++;
-
-        const x = Math.random() * 40 - 20;
-        const z = Math.random() * 40 - 20;
-
-        if (isNearPath(x, z, 3.2)) continue;
-
-        dummy.position.set(x, 0.3, z);
-        dummy.rotation.set(
-            Math.random(),
-            Math.random(),
-            Math.random()
-        );
-
-        const scale = 0.5 + Math.random() * 0.8;
-        dummy.scale.setScalar(scale);
-
+    positions.forEach((pos, i) => {
+        dummy.position.set(pos[0], 0.3, pos[1]);
+        dummy.rotation.set(i * 0.3, i * 0.7, i * 0.2);
+        dummy.scale.setScalar(0.6 + (i % 3) * 0.2);
         dummy.updateMatrix();
-        rocks.setMatrixAt(placed, dummy.matrix);
+        rocks.setMatrixAt(i, dummy.matrix);
+    });
 
-        placed++;
-    }
-
-    rocks.count = placed;
     scene.add(rocks);
 }
 
-// ==========================================
-// DETECÇÃO DA ESTRADA
-// ==========================================
-
-const pathSamples = [];
-
-for (let i = 0; i <= 100; i++) {
-    pathSamples.push(pathCurve.getPointAt(i / 100));
-}
-
-function distanceToPath(x, z) {
-    let minDistance = Infinity;
-
-    for (const point of pathSamples) {
-        const dx = x - point.x;
-        const dz = z - point.z;
-
-        const distance = Math.sqrt(dx * dx + dz * dz);
-
-        if (distance < minDistance) {
-            minDistance = distance;
-        }
-    }
-
-    return minDistance;
-}
-
-function isNearPath(x, z, extra = 0) {
-    return distanceToPath(x, z) < PATH_WIDTH / 2 + extra;
-}
+createForest();
+createRocks();
 
 // ==========================================
 // TORRES
 // ==========================================
 
 const towerData = {
-    normal: {
-        name: "Natural",
-        price: 50,
-        color: 0x49c95b
-    },
-
-    cannon: {
-        name: "Canhão",
-        price: 90,
-        color: 0x626c77
-    },
-
-    electric: {
-        name: "Elétrica",
-        price: 65,
-        color: 0x55dfff
-    },
-
-    sniper: {
-        name: "Sniper",
-        price: 100,
-        color: 0xffd34d
-    },
-
-    ice: {
-        name: "Gelo",
-        price: 80,
-        color: 0x8ceaff
-    }
+    normal: { name: "Natural", price: 50 },
+    cannon: { name: "Canhão", price: 90 },
+    electric: { name: "Elétrica", price: 65 },
+    sniper: { name: "Sniper", price: 100 },
+    ice: { name: "Gelo", price: 80 }
 };
 
-const towers = [];
+// Corrige os nomes diferentes do HTML
+function normalizeType(type) {
+    const aliases = {
+        strong: "cannon",
+        fast: "electric",
+        natural: "normal"
+    };
 
-let coins = 150;
-let lives = 20;
-let wave = 0;
+    return aliases[type] || type;
+}
+
+const towers = [];
 
 function createTower(type) {
     const group = new THREE.Group();
@@ -489,20 +388,18 @@ function createTower(type) {
     }
 
     group.userData.type = type;
-
     return group;
 }
 
 // ==========================================
-// CONSTRUÇÃO
+// CONSTRUÇÃO DAS TORRES
 // ==========================================
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 const groundPlane = new THREE.Plane(
-    new THREE.Vector3(0, 1, 0),
-    0
+    new THREE.Vector3(0, 1, 0), 0
 );
 
 const hitPoint = new THREE.Vector3();
@@ -515,18 +412,12 @@ let dragging = false;
 function getPointerPosition(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
-    pointer.x = (
-        (event.clientX - rect.left) / rect.width
-    ) * 2 - 1;
-
-    pointer.y = -(
-        (event.clientY - rect.top) / rect.height
-    ) * 2 + 1;
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 }
 
 function getWorldPosition(event) {
     getPointerPosition(event);
-
     raycaster.setFromCamera(pointer, camera);
 
     if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
@@ -537,13 +428,8 @@ function getWorldPosition(event) {
 }
 
 function canBuild(x, z) {
-    if (Math.abs(x) > 23 || Math.abs(z) > 23) {
-        return false;
-    }
-
-    if (isNearPath(x, z, 0.45)) {
-        return false;
-    }
+    if (Math.abs(x) > 23 || Math.abs(z) > 23) return false;
+    if (isNearPath(x, z, 0.45)) return false;
 
     for (const tower of towers) {
         const dx = tower.position.x - x;
@@ -564,7 +450,7 @@ function createPreview(type) {
 
     previewTower = createTower(type);
 
-    previewTower.traverse((object) => {
+    previewTower.traverse(object => {
         if (!object.isMesh) return;
 
         object.material = object.material.clone();
@@ -579,18 +465,13 @@ function updatePreview(event) {
     if (!previewTower) return;
 
     const position = getWorldPosition(event);
-
     if (!position) return;
 
-    previewTower.position.set(
-        position.x,
-        0,
-        position.z
-    );
+    previewTower.position.set(position.x, 0, position.z);
 
     previewValid = canBuild(position.x, position.z);
 
-    previewTower.traverse((object) => {
+    previewTower.traverse(object => {
         if (!object.isMesh) return;
 
         object.material.color.set(
@@ -599,10 +480,43 @@ function updatePreview(event) {
     });
 }
 
+function destroyPreview() {
+    if (!previewTower) return;
+
+    scene.remove(previewTower);
+
+    previewTower.traverse(object => {
+        if (!object.isMesh) return;
+
+        if (Array.isArray(object.material)) {
+            object.material.forEach(material => material.dispose());
+        } else {
+            object.material.dispose();
+        }
+    });
+
+    previewTower = null;
+}
+
+function startDrag(type, event) {
+    type = normalizeType(type);
+
+    if (!towerData[type]) {
+        console.warn("Tipo de torre desconhecido:", type);
+        return;
+    }
+
+    if (event.cancelable) event.preventDefault();
+
+    selectedType = type;
+    dragging = true;
+
+    createPreview(type);
+    updatePreview(event);
+}
+
 function finishDrag(event) {
     if (!dragging) return;
-
-    dragging = false;
 
     if (previewTower && selectedType) {
         updatePreview(event);
@@ -617,7 +531,6 @@ function finishDrag(event) {
                 coins -= data.price;
 
                 const tower = createTower(selectedType);
-
                 tower.position.set(x, 0, z);
 
                 scene.add(tower);
@@ -628,70 +541,48 @@ function finishDrag(event) {
             } else {
                 showMessage("Moedas insuficientes!");
             }
+        } else {
+            showMessage("Não é possível construir aqui!");
         }
     }
 
-    if (previewTower) {
-        scene.remove(previewTower);
-
-        previewTower.traverse((object) => {
-            if (object.isMesh && object.material !== undefined) {
-                if (Array.isArray(object.material)) {
-                    object.material.forEach(m => m.dispose());
-                } else {
-                    object.material.dispose();
-                }
-            }
-        });
-
-        previewTower = null;
-    }
+    destroyPreview();
 
     selectedType = null;
-}
-
-function startDrag(type, event) {
-    if (!towerData[type]) return;
-
-    selectedType = type;
-    dragging = true;
-
-    createPreview(type);
-
-    if (event.cancelable) event.preventDefault();
-
-    updatePreview(event);
+    dragging = false;
 }
 
 // ==========================================
-// BOTÕES DA INTERFACE
+// CONTROLES DOS BOTÕES
 // ==========================================
 
-document.querySelectorAll(".tower-button").forEach((button) => {
-    button.addEventListener("pointerdown", (event) => {
-        const type = button.dataset.type;
-
-        startDrag(type, event);
+document.querySelectorAll(".tower-button").forEach(button => {
+    button.addEventListener("pointerdown", event => {
+        startDrag(button.dataset.type, event);
     });
 });
 
-window.addEventListener("pointermove", (event) => {
-    if (dragging) {
-        updatePreview(event);
-    }
+// Arrastar para o mapa
+window.addEventListener("pointermove", event => {
+    if (dragging) updatePreview(event);
 });
 
-window.addEventListener("pointerup", (event) => {
+// Soltar para construir
+window.addEventListener("pointerup", event => {
     finishDrag(event);
 });
 
-window.addEventListener("pointercancel", (event) => {
+window.addEventListener("pointercancel", event => {
     finishDrag(event);
 });
 
 // ==========================================
 // HUD
 // ==========================================
+
+let coins = 150;
+let lives = 20;
+let wave = 0;
 
 function updateHUD() {
     if ($("coins")) $("coins").textContent = coins;
@@ -715,16 +606,7 @@ function showMessage(text) {
 }
 
 // ==========================================
-// CENÁRIO
-// ==========================================
-
-function createDecoration() {
-    createForest();
-    createRocks();
-}
-
-// ==========================================
-// RESIZE
+// TAMANHO DA TELA
 // ==========================================
 
 function resize() {
@@ -742,8 +624,7 @@ function resize() {
 window.addEventListener("resize", resize);
 
 if (typeof ResizeObserver !== "undefined") {
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvasContainer);
+    new ResizeObserver(resize).observe(canvasContainer);
 }
 
 // ==========================================
@@ -751,20 +632,13 @@ if (typeof ResizeObserver !== "undefined") {
 // ==========================================
 
 function initializeGame() {
-    createDecoration();
-
     resize();
     updateHUD();
 
-    if (loading) {
-        loading.style.display = "none";
-    }
+    if (loading) loading.style.display = "none";
+    if (message) message.style.display = "none";
 
-    if (message) {
-        message.style.display = "none";
-    }
-
-    console.log("WILD DEFENDERS carregado!");
+    console.log("WILD DEFENDERS iniciado!");
 }
 
 // ==========================================
@@ -776,11 +650,9 @@ let lastFrame = 0;
 function animate(time) {
     requestAnimationFrame(animate);
 
-    // Limita a aproximadamente 30 FPS
     if (time - lastFrame < 33) return;
 
     lastFrame = time;
-
     renderer.render(scene, camera);
 }
 
@@ -788,9 +660,9 @@ try {
     initializeGame();
     requestAnimationFrame(animate);
 } catch (error) {
-    console.error("Erro ao iniciar WILD DEFENDERS:", error);
+    console.error(error);
 
     if (loading) {
-        loading.textContent = "Erro ao carregar o jogo. Veja o console.";
+        loading.textContent = "Erro ao carregar o jogo!";
     }
 }
