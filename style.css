@@ -30,14 +30,14 @@ html, body {
 }
 
 #hud {
-  height: 58px;
-  min-height: 58px;
+  height: 54px;
+  min-height: 54px;
   display: flex;
   justify-content: space-around;
   align-items: center;
   background: #245c32;
   color: white;
-  font-size: clamp(16px, 4vw, 22px);
+  font-size: 19px;
   font-weight: bold;
   z-index: 5;
   box-shadow: 0 3px 8px #0005;
@@ -53,24 +53,66 @@ html, body {
   flex: 1;
   min-height: 0;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   overflow: hidden;
   background: #75b94b;
+  display: flex;
 }
 
-#gameCanvas {
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#game-canvas canvas {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   touch-action: none;
+}
+
+#loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  pointer-events: none;
+  text-shadow: 0 2px 5px #000;
+}
+
+#message {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #173d25dd;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  z-index: 4;
+  white-space: nowrap;
+}
+
+#message.show {
+  opacity: 1;
 }
 
 #tower-panel {
   width: 100%;
-  min-height: 125px;
+  min-height: 120px;
   background: #173d25;
   padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
   color: white;
@@ -79,7 +121,7 @@ html, body {
 }
 
 .panel-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
   text-align: center;
   margin-bottom: 7px;
@@ -111,12 +153,10 @@ html, body {
   font-size: clamp(10px, 2.8vw, 13px);
   font-weight: bold;
   touch-action: none;
-  cursor: pointer;
 }
 
 .tower-button:active {
   background: #4b9147;
-  transform: scale(.96);
 }
 
 .tower-icon {
@@ -131,8 +171,9 @@ html, body {
 
 @media (max-width: 380px) {
   #hud {
-    height: 50px;
-    min-height: 50px;
+    height: 48px;
+    min-height: 48px;
+    font-size: 16px;
   }
 
   .hud-item {
@@ -140,23 +181,23 @@ html, body {
   }
 
   #tower-panel {
-    min-height: 115px;
+    min-height: 112px;
   }
 
   .tower-button {
-    min-height: 75px;
+    min-height: 76px;
   }
 }
 
 @media (orientation: landscape) {
   #hud {
-    height: 44px;
-    min-height: 44px;
+    height: 42px;
+    min-height: 42px;
   }
 
   #tower-panel {
-    min-height: 95px;
-    padding-top: 5px;
+    min-height: 90px;
+    padding-top: 4px;
   }
 
   .panel-title {
@@ -165,12 +206,9 @@ html, body {
 
   .tower-button {
     min-height: 65px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px;
   }
 
   .tower-icon {
-    font-size: 23px;
+    font-size: 22px;
   }
 }
