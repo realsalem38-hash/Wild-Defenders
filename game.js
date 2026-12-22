@@ -9,16 +9,18 @@ let scale = 1;
 let offsetX = 0;
 let offsetY = 0;
 
-let selectedTower = null;
-let mouseX = -100;
-let mouseY = -100;
-
 let coins = 150;
 let towers = [];
+
+let draggingTower = null;
+let mouseX = -100;
+let mouseY = -100;
+let pointerActive = false;
 
 const coinsElement = document.getElementById("coins");
 const selectedName = document.getElementById("selectedName");
 const message = document.getElementById("message");
+const towerPanel = document.querySelector(".tower-panel");
 
 const towerData = {
     normal: {
@@ -79,40 +81,49 @@ const path = [
     {x: 930, y: 280}
 ];
 
-// SELEÇÃO DAS TORRES
+// =================================
+// SELEÇÃO E ARRASTO DAS TORRES
+// =================================
 
 const towerButtons = document.querySelectorAll(".tower-button");
 
 towerButtons.forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("pointerdown", event => {
+
+        event.preventDefault();
 
         const type = button.dataset.tower;
+        const data = towerData[type];
 
-        if (selectedTower === type) {
-            selectedTower = null;
-            selectedName.textContent = "Nenhuma selecionada";
-            message.textContent = "Construção cancelada!";
-        } else {
-            selectedTower = type;
-            selectedName.textContent = towerData[type].name;
-            message.textContent =
-                towerData[type].name + " selecionada! Escolha um local.";
+        if (coins < data.price) {
+            message.textContent = "Moedas insuficientes!";
+            return;
         }
 
+        draggingTower = type;
+        pointerActive = true;
+
+        selectedName.textContent = data.name;
+        message.textContent = "Arraste até um espaço livre da floresta!";
+
         towerButtons.forEach(b => {
-            b.classList.toggle(
-                "selected",
-                b.dataset.tower === selectedTower
-            );
+            b.classList.remove("dragging");
         });
+
+        button.classList.add("dragging");
+
+        mouseX = -100;
+        mouseY = -100;
 
         draw();
     });
 
 });
 
-// RESIZE
+// =================================
+// TAMANHO DA TELA
+// =================================
 
 function resize() {
 
@@ -132,7 +143,9 @@ function resize() {
     draw();
 }
 
+// =================================
 // GRAMA
+// =================================
 
 function drawGrass() {
 
@@ -154,7 +167,9 @@ function drawGrass() {
     }
 }
 
+// =================================
 // ESTRADA
+// =================================
 
 function drawPath() {
 
@@ -184,7 +199,9 @@ function drawPath() {
     ctx.setLineDash([]);
 }
 
+// =================================
 // ÁRVORES
+// =================================
 
 function drawTrees() {
 
@@ -227,7 +244,9 @@ function drawTrees() {
     }
 }
 
-// DISTÂNCIA ENTRE PONTO E ESTRADA
+// =================================
+// DISTÂNCIA ATÉ A ESTRADA
+// =================================
 
 function distanceToSegment(px, py, a, b) {
 
@@ -244,7 +263,10 @@ function distanceToSegment(px, py, a, b) {
     const nearestX = a.x + t * dx;
     const nearestY = a.y + t * dy;
 
-    return Math.hypot(px - nearestX, py - nearestY);
+    return Math.hypot(
+        px - nearestX,
+        py - nearestY
+    );
 }
 
 function isOnPath(x, y) {
@@ -266,12 +288,16 @@ function isOnPath(x, y) {
     return false;
 }
 
-// VERIFICAR POSIÇÃO
+// =================================
+// VALIDAR CONSTRUÇÃO
+// =================================
 
 function canBuild(x, y, type) {
 
-    if (x < 25 || x > W - 25 || y < 25 || y > H - 25) {
-        return "Não é possível construir fora do mapa!";
+    if (x < 25 || x > W - 25 ||
+        y < 25 || y > H - 25) {
+
+        return "Não pode construir fora do mapa!";
     }
 
     if (isOnPath(x, y)) {
@@ -290,32 +316,27 @@ function canBuild(x, y, type) {
         }
     }
 
-    const data = towerData[type];
-
-    if (coins < data.price) {
+    if (coins < towerData[type].price) {
         return "Moedas insuficientes!";
     }
 
     return null;
 }
 
+// =================================
 // CONSTRUIR TORRE
+// =================================
 
-function buildTower(x, y) {
+function buildTower(x, y, type) {
 
-    if (!selectedTower) {
-        message.textContent = "Selecione uma torre primeiro!";
-        return;
-    }
-
-    const error = canBuild(x, y, selectedTower);
+    const error = canBuild(x, y, type);
 
     if (error) {
         message.textContent = error;
         return;
     }
 
-    const data = towerData[selectedTower];
+    const data = towerData[type];
 
     coins -= data.price;
     coinsElement.textContent = coins;
@@ -323,7 +344,7 @@ function buildTower(x, y) {
     towers.push({
         x: x,
         y: y,
-        type: selectedTower,
+        type: type,
         range: data.range,
         damage: data.damage,
         speed: data.speed
@@ -331,25 +352,39 @@ function buildTower(x, y) {
 
     message.textContent = data.name + " construída!";
 
-    draw();
 }
 
+// =================================
 // DESENHAR TORRES
+// =================================
 
 function drawTowers() {
 
     for (const tower of towers) {
 
-        // SOMBRA
+        // ALCANCE
+        ctx.beginPath();
 
-        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.arc(
+            tower.x,
+            tower.y,
+            tower.range,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = "rgba(255,255,255,0.025)";
+        ctx.fill();
+
+        // SOMBRA
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
 
         ctx.beginPath();
         ctx.ellipse(
             tower.x + 3,
-            tower.y + 10,
-            23,
-            11,
+            tower.y + 12,
+            24,
+            12,
             0,
             0,
             Math.PI * 2
@@ -357,14 +392,13 @@ function drawTowers() {
         ctx.fill();
 
         // BASE
-
         ctx.fillStyle = "#80552f";
 
         ctx.beginPath();
         ctx.arc(
             tower.x,
             tower.y,
-            21,
+            22,
             0,
             Math.PI * 2
         );
@@ -376,14 +410,13 @@ function drawTowers() {
         ctx.arc(
             tower.x,
             tower.y - 3,
-            17,
+            18,
             0,
             Math.PI * 2
         );
         ctx.fill();
 
-        // TORRE
-
+        // ÍCONE
         ctx.font = "30px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -393,28 +426,34 @@ function drawTowers() {
             tower.x,
             tower.y - 4
         );
-
     }
 }
 
-// PRÉ-VISUALIZAÇÃO
+// =================================
+// PRÉ-VISUALIZAÇÃO DO ARRASTO
+// =================================
 
 function drawPreview() {
 
-    if (!selectedTower) return;
+    if (!draggingTower || !pointerActive) return;
 
-    if (
-        mouseX < 0 || mouseX > W ||
-        mouseY < 0 || mouseY > H
-    ) return;
+    if (mouseX < 0 || mouseX > W ||
+        mouseY < 0 || mouseY > H) {
+        return;
+    }
 
-    const data = towerData[selectedTower];
+    const data = towerData[draggingTower];
 
-    const error = canBuild(mouseX, mouseY, selectedTower);
+    const error = canBuild(
+        mouseX,
+        mouseY,
+        draggingTower
+    );
 
-    // ALCANCE
+    // CÍRCULO DE ALCANCE
 
     ctx.beginPath();
+
     ctx.arc(
         mouseX,
         mouseY,
@@ -424,29 +463,29 @@ function drawPreview() {
     );
 
     ctx.fillStyle = error
-        ? "rgba(255,50,50,0.12)"
-        : "rgba(255,255,255,0.13)";
+        ? "rgba(255,40,40,0.16)"
+        : "rgba(230,255,150,0.16)";
 
     ctx.fill();
 
     ctx.strokeStyle = error
-        ? "#ff5555"
-        : "#e9ff9a";
+        ? "#ff4444"
+        : "#eaff9c";
 
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // TORRE TRANSPARENTE
+    // TORRE FANTASMA
 
-    ctx.globalAlpha = 0.65;
+    ctx.globalAlpha = 0.75;
 
     ctx.fillStyle = error ? "#ff5555" : "#eaffb0";
 
     ctx.beginPath();
-    ctx.arc(mouseX, mouseY, 19, 0, Math.PI * 2);
+    ctx.arc(mouseX, mouseY, 22, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.font = "28px Arial";
+    ctx.font = "30px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -459,7 +498,9 @@ function drawPreview() {
     ctx.globalAlpha = 1;
 }
 
+// =================================
 // DESENHAR MAPA
+// =================================
 
 function draw() {
 
@@ -485,23 +526,32 @@ function draw() {
     drawPreview();
 }
 
-// POSIÇÃO DO TOQUE OU MOUSE
+// =================================
+// CONVERTER TOQUE EM POSIÇÃO DO MAPA
+// =================================
 
-function getGamePosition(event) {
+function getGamePosition(clientX, clientY) {
 
     const rect = canvas.getBoundingClientRect();
 
-    const x = (event.clientX - rect.left - offsetX) / scale;
-    const y = (event.clientY - rect.top - offsetY) / scale;
+    const x = (clientX - rect.left - offsetX) / scale;
+    const y = (clientY - rect.top - offsetY) / scale;
 
     return {x, y};
 }
 
-// MOVIMENTO DO MOUSE
+// =================================
+// MOVIMENTO GLOBAL DO DEDO/MOUSE
+// =================================
 
-canvas.addEventListener("pointermove", event => {
+window.addEventListener("pointermove", event => {
 
-    const pos = getGamePosition(event);
+    if (!draggingTower) return;
+
+    const pos = getGamePosition(
+        event.clientX,
+        event.clientY
+    );
 
     mouseX = pos.x;
     mouseY = pos.y;
@@ -509,21 +559,74 @@ canvas.addEventListener("pointermove", event => {
     draw();
 });
 
-// CONSTRUÇÃO AO TOCAR
+// =================================
+// SOLTAR E CONSTRUIR
+// =================================
 
-canvas.addEventListener("pointerdown", event => {
+window.addEventListener("pointerup", event => {
 
-    event.preventDefault();
+    if (!draggingTower) return;
 
-    const pos = getGamePosition(event);
+    const type = draggingTower;
 
-    mouseX = pos.x;
-    mouseY = pos.y;
+    const rect = canvas.getBoundingClientRect();
+    const panelRect = towerPanel.getBoundingClientRect();
 
-    buildTower(pos.x, pos.y);
+    const insideCanvas =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY < panelRect.top;
+
+    if (insideCanvas) {
+
+        const pos = getGamePosition(
+            event.clientX,
+            event.clientY
+        );
+
+        if (
+            pos.x >= 0 && pos.x <= W &&
+            pos.y >= 0 && pos.y <= H
+        ) {
+            buildTower(pos.x, pos.y, type);
+        }
+
+    } else {
+        message.textContent = "Arraste a torre até a floresta!";
+    }
+
+    draggingTower = null;
+    pointerActive = false;
+
+    towerButtons.forEach(button => {
+        button.classList.remove("dragging");
+    });
+
+    selectedName.textContent = "Escolha uma torre";
+
+    draw();
 });
 
+// CANCELAR ARRASTO
+
+window.addEventListener("pointercancel", () => {
+
+    draggingTower = null;
+    pointerActive = false;
+
+    towerButtons.forEach(button => {
+        button.classList.remove("dragging");
+    });
+
+    selectedName.textContent = "Escolha uma torre";
+
+    draw();
+});
+
+// =================================
 // INICIALIZAÇÃO
+// =================================
 
 window.addEventListener("resize", resize);
 
