@@ -12,6 +12,8 @@ html, body {
     overflow: hidden;
     font-family: Arial, sans-serif;
     background: #254d31;
+    touch-action: none;
+    user-select: none;
 }
 
 #game {
@@ -70,6 +72,7 @@ html, body {
     white-space: nowrap;
     pointer-events: none;
     max-width: 95%;
+    text-align: center;
 }
 
 .tower-panel {
@@ -126,24 +129,30 @@ html, body {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    cursor: pointer;
+    cursor: grab;
     font-family: Arial, sans-serif;
-}
-
-.tower-button.selected {
-    background: #679c42;
-    border: 3px solid #e6f77c;
-    box-shadow: 0 0 10px rgba(223,255,126,0.6);
-    transform: translateY(-3px);
+    touch-action: none;
 }
 
 .tower-button:active {
-    transform: scale(0.96);
+    background: #679c42;
+    border-color: #e6f77c;
+}
+
+.tower-button.dragging {
+    opacity: 0.55;
+    border-color: #e6f77c;
 }
 
 .tower-icon {
     font-size: 27px;
     line-height: 30px;
+    pointer-events: none;
+}
+
+.tower-name,
+.tower-info {
+    pointer-events: none;
 }
 
 .tower-name {
