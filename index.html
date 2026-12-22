@@ -2,71 +2,60 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Wild Defenders</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#173d25">
+  <title>Wild Defenders</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div id="game">
-
-    <header class="hud">
-        <div class="stat">❤️ <strong id="lives">20</strong></div>
-        <div class="stat">🪙 <strong id="coins">150</strong></div>
-        <div class="stat">🌊 <strong id="wave">0</strong></div>
+  <div id="game">
+    <header id="hud">
+      <div class="hud-item">❤️ <span id="lives">20</span></div>
+      <div class="hud-item">🪙 <span id="coins">150</span></div>
+      <div class="hud-item">🌊 <span id="wave">0</span></div>
     </header>
 
-    <canvas id="gameCanvas"></canvas>
+    <main id="game-area">
+      <canvas id="gameCanvas" width="900" height="600"></canvas>
+    </main>
 
-    <div id="message">Arraste uma torre para a floresta!</div>
+    <footer id="tower-panel">
+      <div class="panel-title">SEGURE E ARRASTE UMA TORRE</div>
+      <div class="tower-list">
+        <button class="tower-button" data-type="normal">
+          <span class="tower-icon">🌱</span>
+          <span>Normal</span>
+          <span class="tower-price">50 🪙</span>
+        </button>
 
-    <div class="tower-panel">
+        <button class="tower-button" data-type="strong">
+          <span class="tower-icon">💥</span>
+          <span>Forte</span>
+          <span class="tower-price">90 🪙</span>
+        </button>
 
-        <div class="panel-title">
-            <span>🌳 ARRASTE PARA CONSTRUIR</span>
-            <span id="selectedName">Escolha uma torre</span>
-        </div>
+        <button class="tower-button" data-type="fast">
+          <span class="tower-icon">⚡</span>
+          <span>Rápida</span>
+          <span class="tower-price">65 🪙</span>
+        </button>
 
-        <div class="tower-list">
+        <button class="tower-button" data-type="sniper">
+          <span class="tower-icon">🎯</span>
+          <span>Sniper</span>
+          <span class="tower-price">100 🪙</span>
+        </button>
 
-            <button class="tower-button" data-tower="normal">
-                <span class="tower-icon">🌱</span>
-                <span class="tower-name">Normal</span>
-                <span class="tower-info">🪙 50</span>
-            </button>
+        <button class="tower-button" data-type="ice">
+          <span class="tower-icon">❄️</span>
+          <span>Gelo</span>
+          <span class="tower-price">80 🪙</span>
+        </button>
+      </div>
+    </footer>
+  </div>
 
-            <button class="tower-button" data-tower="strong">
-                <span class="tower-icon">💥</span>
-                <span class="tower-name">Forte</span>
-                <span class="tower-info">🪙 90</span>
-            </button>
-
-            <button class="tower-button" data-tower="fast">
-                <span class="tower-icon">⚡</span>
-                <span class="tower-name">Rápida</span>
-                <span class="tower-info">🪙 65</span>
-            </button>
-
-            <button class="tower-button" data-tower="sniper">
-                <span class="tower-icon">🎯</span>
-                <span class="tower-name">Sniper</span>
-                <span class="tower-info">🪙 100</span>
-            </button>
-
-            <button class="tower-button" data-tower="ice">
-                <span class="tower-icon">❄️</span>
-                <span class="tower-name">Gelo</span>
-                <span class="tower-info">🪙 80</span>
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-<script src="game.js"></script>
-
+  <script src="game.js"></script>
 </body>
 </html>
