@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#173d25">
-  <title>Wild Defenders</title>
+  <title>Wild Defenders 3D</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,27 +17,30 @@
     </header>
 
     <main id="game-area">
-      <canvas id="gameCanvas" width="900" height="600"></canvas>
+      <div id="loading">CARREGANDO MUNDO 3D...</div>
+      <div id="game-canvas"></div>
+      <div id="message"></div>
     </main>
 
     <footer id="tower-panel">
-      <div class="panel-title">SEGURE E ARRASTE UMA TORRE</div>
+      <div class="panel-title">SEGURE E ARRASTE PARA CONSTRUIR</div>
+
       <div class="tower-list">
         <button class="tower-button" data-type="normal">
           <span class="tower-icon">🌱</span>
-          <span>Normal</span>
+          <span>Natural</span>
           <span class="tower-price">50 🪙</span>
         </button>
 
         <button class="tower-button" data-type="strong">
           <span class="tower-icon">💥</span>
-          <span>Forte</span>
+          <span>Canhão</span>
           <span class="tower-price">90 🪙</span>
         </button>
 
         <button class="tower-button" data-type="fast">
           <span class="tower-icon">⚡</span>
-          <span>Rápida</span>
+          <span>Elétrica</span>
           <span class="tower-price">65 🪙</span>
         </button>
 
@@ -56,6 +59,6 @@
     </footer>
   </div>
 
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
