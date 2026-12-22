@@ -73,8 +73,6 @@ function resize() {
     offsetX = (cw - W * scale) / 2;
     offsetY = (ch - H * scale) / 2;
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     draw();
 }
 
@@ -114,17 +112,14 @@ function drawPath() {
         ctx.lineTo(path[i].x, path[i].y);
     }
 
-    // BORDA DA ESTRADA
     ctx.strokeStyle = "#80532e";
     ctx.lineWidth = 94;
     ctx.stroke();
 
-    // TERRA
     ctx.strokeStyle = "#c99a58";
     ctx.lineWidth = 84;
     ctx.stroke();
 
-    // DETALHES
     ctx.setLineDash([12, 18]);
     ctx.strokeStyle = "#dfb77a";
     ctx.lineWidth = 3;
@@ -183,9 +178,9 @@ function drawTrees() {
 
 function draw() {
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
